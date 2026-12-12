@@ -4,37 +4,38 @@
 [![Engine: Zero-SDK WebGL2](https://img.shields.io/badge/Engine-Zero--SDK%20WebGL2-0ea5e9.svg)](./SKILL.md)
 [![Format: Agent Skill](https://img.shields.io/badge/Format-SKILL.md-10b981.svg)](./SKILL.md)
 
-An end-to-end **Agent Skill** that turns **any single character illustration** — even a 3/4 view, side profile, dynamic action pose, half-body crop, complex scenery illustration, or rough sketch — into a **100% Zero-SDK WebGL2 2.5D interactive character & responsive Studio** (Desktop + Mobile), complete with rich painterly facial expressions, local offline face tracking, 1:1 magnified Playwright visual QA, and self-contained static deployment.
+An end-to-end **Agent Skill** that turns **any single character illustration** — even a 3/4 view, side profile, dynamic action pose, half-body crop, complex scenery illustration, or rough sketch — into a **100% Zero-SDK WebGL2 2.5D interactive character & responsive Studio** (Desktop + Mobile) with **persona-tailored expressions and actions**, local offline face tracking, Figma-grade zoom/pan camera controls, 1:1 magnified Playwright visual QA, and self-contained static deployment.
 
-> **一句话简介**：从任意单张角色立绘（哪怕是侧脸、3/4 视角、半身图或复杂背景）出发，先完成标准对称正面 A-pose 定稿确认，再以**零闭源 SDK 依赖**构建原画级无割裂拆层、纯原生 WebGL2 贝塞尔曲面网格变形与硬件蒙版、100% 本地离线面捕（含隐私点云模式）、极简桌面/移动端双端 Studio，以及 1:1 放大镜级自动化视觉验收。
+> **一句话简介**：从任意单张角色立绘出发，先完成标准对称正面 A-pose 定稿与**符合角色人设气质的定制表情 & 动作方案签字**，再以**零闭源 SDK 依赖**构建原画级无割裂拆层、零穿帮手势骨骼与视线联动、纯原生 WebGL2 贝塞尔曲面网格变形与硬件蒙版、100% 本地离线面捕（含隐私点云模式）、极简双端 Studio 及 1:1 放大镜级自动化视觉验收。
 
 ---
 
 ## Core Architectural Highlights
 
-### 1. Gate A — Any Angle → Canonical Front Master & User Sign-Off (`Phase 0`)
-- Audits camera yaw/pitch/roll, limb separation, framing scope, and background contrast before touching a single layer.
-- Automatically normalizes non-front or half-body inputs into a symmetrical `0°` front A-pose master (`6.0–6.5` slender anime head-to-body ratio by default) on a **lace-safe `#808080` neutral mid-grey matte** (preventing white-on-white background matting from chewing holes into white lace/frills).
-- **Hard Stop Sign-Off**: Never enters decomposition until the user explicitly approves the canonical front master sheet.
+### 1. Gate A — Canonical Front Master & Persona-Tailored Expression/Action Blueprint (`Phase 0`)
+- Normalizes non-front or half-body inputs into a symmetrical `0°` front A-pose master (`6.0–6.5` slender anime ratio by default) on a **lace-safe `#808080` mid-grey matte**.
+- **Zero Cookie-Cutter Presets**: Diagnoses each character's archetype, temperament, and props (e.g., stoic swordswoman, gothic mage, cool strategist, cheerful kemonomimi, gentle healer) to design a **bespoke 6-preset expression & action roster** rendered dynamically from `rig.json`—never forcing generic idol presets onto characters they don't fit!
 
-### 2. Gate B — Zero-Style-Drift Pixel Decomposition & Zero-SVG Ban (`Phase 1`)
-- **Strict Zero-SVG Ban**: Strictly forbids synthesizing `<svg>` or procedural Canvas 2D vector curves to fake eyes, irises, lashes, brows, or mouths. Any image-generation quota (`429`) or failure triggers an immediate Hard Stop for user decision.
-- **Adaptive Complexity Tiers (`Tier A / B / C`)**: Routes clean cel-shaded characters (`35–47` layers) separately from ornate painterly illustrations (`22–32` anti-seam layers + continuous weighted FFD).
-- **Field-Proven Micro-Matting Rules**:
-  - **True 3-Layer Non-Hollow Outer-Wing Separation**: `face_base` ← `sheet_clean_face`; **100% uncut** `hair_side_R/L` ← `sheet_calm_closed` (preserving every cheek-framing wisp with zero blink cutouts); `eye_R/L_outer_wing` ← color-unmixed `diff(Master, sheet_calm_closed)`.
-  - **3-State Authentic Lid Textures**: Separate painterly `eye_closed` (calm downward blink), `eye_closed_smile` (`^ ^` happy arc), and `eye_sleepy` (`0.30..0.64` half-drooped lid), plus `sat < 42` lower-lash filtering and coral-pink tongue mouth interiors.
-  - **Enclosed `#808080` Pocket Purge & Color Unmixing**: Removes trapped neutral-grey background pockets (`area >= 14px`) inside curls, ribbons, legs, and tails while protecting white lace and outer fingertips.
+### 2. Defect-Free Bespoke Character Actions & Four Pose-Arm Iron Laws (`Phase 1–2`)
+Combines temperament-matched **2.5D attitude choreography** with **signature raised-arm/hand gestures** (wired to a live **`动作联动` (`开 / 关`)** switch on Desktop & Mobile), permanently eliminating all 4 classic pose-swap bugs:
+1. **Hairless `#808080` Mannequin Arm Isolation + `arm_sprites_audit.png` Gate**: Never extracts raised arms via full-hair image `diff()`—eliminating floating hair tentacles stuck to moving elbows and fingers.
+2. **Intact Rounded Deltoid Shoulders & Borderless Ball-Joint Caps**: Retains full bare shoulder balls on `torso_armless` and erases dark interior shoulder-cut outlines for invisible ball-joint rotation.
+3. **Directed 3-Point Bone Projection (`S → E → H`)**: Projects vertices onto directed upper-arm / forearm bone segments instead of radial shoulder distance—eliminating twisted bell sleeves on folded V-shaped arms.
+4. **`Body ↔ Head` Kinematic Space Blending (`wHead`)**: Blends face-proximity hands (pushing glasses, resting chin, cupping cheeks, covering mouth) smoothly into `liveHeadPivot` space so hands track head turns seamlessly without poking eyes or detaching in mid-air.
 
-### 3. Zero-SDK WebGL2 2.5D Engine & Local Privacy Face Tracking (`Phase 2–4`)
-- **Pure TypeScript + WebGL2**: 4×4 Cubic Bézier Surface FFD, 1D Cubic Bézier strip deformers, unified premultiplied alpha pipeline (including wireframe tint `u_tint.rgb * u_tint.a`), and 5-channel Hardware Stencil masking.
-- **Battle-Tested Anatomy & Gaze Math**: Unified `Body → Neck → Head` FK with matched neck-top horizontal yaw parallax, top-down `yTop → yBot` zero-eyeball-leak Stencil blink, unit-circle asymmetric iris safe envelope (eliminating upper-diagonal sanpaku bottom-white separation), eye-dominated vertical cursor tracking (`EyeGazeY ±0.85, AngleY ±2.4°`), anime `透眉` (~68%) / `透眼` (~28%) passes, and 10 coupled spring-pendulum chains.
-- **100% Offline MediaPipe Tracking & Figma-Grade Canvas Camera**: Local WASM + `face_landmarker.task` (`0` external CDN calls), One-Euro adaptive filtering, **Privacy Point-Cloud Mode** (`隐私点云模式`), clean **MD3 + Apple HIG** desktop & mobile (`100dvh`, `42dvh` non-blocking sheet) UI, and **focal-point Zoom-to-Cursor / Pinch** + zoom-scaled 1:1 drag-panning (never stuck zooming into the character's waist/belly).
+### 3. Gate B — Zero-Style-Drift Pixel Decomposition & Zero-SVG Ban (`Phase 1`)
+- **Strict Zero-SVG Ban**: Strictly forbids `<svg>` or procedural Canvas 2D vector curves for eyes, lashes, brows, mouths, or hands. Quota `429` triggers an immediate Hard Stop for user choice.
+- **Field-Proven Micro-Matting**: True 3-layer non-hollow outer-wing lash separation (`face_base` ← `clean_face`, **100% uncut** `hair_side` ← `calm_closed`, `eye_outer_wing` ← `diff(Master, calm_closed)`), persona-matched 3-state lids & effect overlays, `sat < 42` lower-lash filter, and enclosed `#808080` pocket purge (`area >= 14px`).
 
-### 4. Gate C — Mandatory 1:1 Magnified Visual QA (`Phase 5–6`)
-- Automated cross-platform Playwright WebGL verification (`d3d11` on Windows, `metal` on macOS, `gl` on Linux) via [`scripts/generate_magnified_qa_diff.mjs`](./scripts/generate_magnified_qa_diff.mjs):
-  - `compare_face_2x_side_by_side.png` (`2×` Face, Hairpins, Eyes & Collarbones vs. Canonical Master)
-  - `compare_body_1_5x_side_by_side.png` (`1.5×` Bodice, Sleeves, Fingertips & Lace Skirt vs. Canonical Master)
-  - `compare_eyes_mouth_5state.png` (`2×` 5-State Strip: `Open | Calm Blink | Happy Smile | Wink | Sleepy + Open Mouth`)
+### 4. Zero-SDK WebGL2 2.5D Engine, Offline Privacy Tracking & Figma-Grade Camera (`Phase 2–4`)
+- **Pure TypeScript + WebGL2**: 4×4 Cubic Bézier Surface FFD, unified premultiplied alpha (including wireframe `u_tint.rgb * u_tint.a`), 5-channel Hardware Stencil, unified `Body → Neck → Head` FK, top-down `yTop → yBot` zero-leak blink, unit-circle elliptical iris safe zone, anime `透眉`/`透眼` passes, and 10 coupled spring-pendulum chains.
+- **100% Offline MediaPipe & Figma-Grade Camera**: Local WASM + `face_landmarker.task` (`0` CDN calls), One-Euro filter, **Privacy Point-Cloud Mode**, clean **MD3 + Apple HIG** dual-chrome UI, and **focal-point Zoom-to-Cursor / Pinch** + unblocked 1:1 drag-panning (`maxPan >= 0.65 * zoom`).
+
+### 5. Gate C — Mandatory 1:1 Magnified & Head-Turn Torture Visual QA (`Phase 5–6`)
+- Cross-platform Playwright WebGL verification via [`scripts/generate_magnified_qa_diff.mjs`](./scripts/generate_magnified_qa_diff.mjs):
+  - `compare_face_2x_side_by_side.png` & `compare_body_1_5x_side_by_side.png` (`Master` vs. `WebGL2 Neutral Render`)
+  - `compare_eyes_mouth_5state.png` (`2×` 5-State Close-Up dynamically querying the character's bespoke states)
+  - `02b_bespoke_actions_contact_sheet.png` (Active character gestures **including `AngleX = +14°` head-turn torture test** + live `动作联动` switch regression)
 
 ---
 
@@ -63,13 +64,14 @@ npx skills add Over9rowth/art-to-live2d
 art-to-live2d/
 ├── SKILL.md                                         # Master 7-phase workflow & 3 Hard Stop Gates
 ├── references/
-│   ├── phase0-canonical-front-master.md             # Input audit, 6.0-6.5 ratio, #808080 matte & Gate A sign-off
+│   ├── phase0-canonical-front-master.md             # Input audit, 6.0-6.5 ratio, #808080 matte & persona blueprint
 │   ├── phase1-adaptive-decomposition-matting.md     # Gate B, Tier A/B/C routing, 3-layer outer-wing split & matting
+│   ├── bespoke-character-actions.md                 # Persona action design & 4 Pose-Arm Iron Laws (zero-seam/tentacle)
 │   ├── phase2-webgl2-rig-physics-anime.md           # Bézier FFD, 5-ch Stencil, FK, blink/gaze math & spring physics
-│   ├── phase3-4-local-tracking-minimal-studio.md    # Local MediaPipe, One-Euro, Privacy Mode & MD3+HIG dual chrome
-│   └── phase5-6-magnified-qa-packaging-deploy.md    # Magnified Playwright QA, static zip & Cloudflare Workers deploy
+│   ├── phase3-4-local-tracking-minimal-studio.md    # Local MediaPipe, Privacy Mode, MD3+HIG chrome & Figma camera
+│   └── phase5-6-magnified-qa-packaging-deploy.md    # Magnified & head-turn Playwright QA + Cloudflare Workers deploy
 ├── scripts/
-│   └── generate_magnified_qa_diff.mjs               # Cross-platform 2x/1.5x/5-state Playwright WebGL QA generator
+│   └── generate_magnified_qa_diff.mjs               # Cross-platform 2x/1.5x/dynamic-5-state Playwright QA generator
 ├── resources/
 │   └── qa-audit-checklist.md                        # Pre-release sign-off & visual QA checklist template
 └── LICENSE                                          # MIT License

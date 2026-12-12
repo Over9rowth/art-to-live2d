@@ -185,8 +185,14 @@ async function main() {
     return c ? c.toDataURL('image/png') : null;
   });
 
-  // Optional 3rd Plate: 5-State Eye & Mouth Close-Up Strip if setQaFacialState is exposed
-  const fiveStates = ['open', 'blink', 'smile', 'wink', 'sleepy_mouth'];
+  // 3rd Plate: 5-State Eye & Mouth Close-Up Strip (queries character's bespoke states dynamically)
+  const fiveStates = await page.evaluate(() => {
+    if (typeof window.__studioDemo?.getQaFacialStates === 'function') {
+      const list = window.__studioDemo.getQaFacialStates();
+      if (Array.isArray(list) && list.length >= 3) return list.slice(0, 5);
+    }
+    return ['open', 'blink', 'smile', 'wink', 'sleepy_mouth'];
+  });
   const stateCaptures = [];
   const hasFacialHook = await page.evaluate(() => typeof window.__studioDemo?.setQaFacialState === 'function');
   if (hasFacialHook) {

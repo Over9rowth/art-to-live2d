@@ -52,8 +52,8 @@ Clear stencil (`gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BU
 
 | Stencil `ref` | Mask Writer (`alpha > 0.08`) | Clipped Followers (`gl.EQUAL`) | Visual Purpose |
 |---:|---|---|---|
-| `1` | `eye_L_sclera` | `eye_L_iris`, `eye_L_highlight_*`, `eye_L_starry` | Keeps iris & highlights strictly inside left eye opening |
-| `2` | `eye_R_sclera` | `eye_R_iris`, `eye_R_highlight_*`, `eye_R_starry` | Keeps iris & highlights strictly inside right eye opening |
+| `1` | `eye_L_sclera` | `eye_L_iris`, `eye_L_highlight_*`, `eye_L_effect_*` | Keeps iris, highlights & eye effects inside left eye opening |
+| `2` | `eye_R_sclera` | `eye_R_iris`, `eye_R_highlight_*`, `eye_R_effect_*` | Keeps iris, highlights & eye effects inside right eye opening |
 | `3` | `mouth_cavity` | `mouth_tongue`, `mouth_teeth` | Clips tongue & upper teeth cleanly inside open mouth |
 | `4` | `body_inner` | `neck_shadow` | Prevents dynamic jaw cast shadow from spilling onto air/hair |
 | `5` | `face_base` | `hair_bangs` shadow pass (`u_mode == 3`) | Clips soft forehead bangs shadow strictly onto facial skin |
@@ -78,7 +78,7 @@ Always disable `gl.STENCIL_TEST` and restore `gl.colorMask(true, true, true, tru
 ### C. Zero-Eyeball-Leak Blink Math, 3-State Lid Cross-Fade & Outer-Wing Coupling
 - **Strictly forbid** closing `eye_sclera` by scaling vertically around its center to a non-zero minimum height (e.g. `minScale = 0.08`), which leaks half an iris/eyeball underneath the closed lash line!
 - Pin the lower lid curve `yBot` and collapse the upper lid curve strictly top-down onto `yBot`: `yTop = lerp(yBot, yTopRest, eyeOpen)` so `eye_sclera` reaches **`0` height at `eyeOpen == 0`**, letting Hardware Stencil (`ref = 1, 2`) clip `100%` of iris & highlights.
-- Fade `eye_lashes_lower` opacity smoothly to **`0`** (`alpha *= openAlpha`) as `eyeOpen → 0`, and blend cleanly across the 3 painterly lid states: `eye_sleepy` (`0.30 <= eyeOpen <= 0.64`), `eye_closed` (calm downward auto-blink at `eyeOpen < 0.22`), or `eye_closed_smile` (`^ ^` happy arc when `EyeSmile > 0.5`).
+- Fade `eye_lashes_lower` opacity smoothly to **`0`** (`alpha *= openAlpha`) as `eyeOpen → 0`, and blend cleanly across the 3 persona-matched lid states: `eye_half` (`0.30 <= eyeOpen <= 0.64`), `eye_closed` (calm neutral auto-blink at `eyeOpen < 0.22`), or `eye_closed_alt` (secondary expressive closed curve).
 - **3-State `eye_R/L_outer_wing` Coupling (over uncut `sheet_calm_closed` `hair_side_R/L`)**:
   - **Open (`eyeOpen >= 0.70`)**: `100%` original scale and `opacity = 1.0` (restores full open-eyed winged lash over continuous `hair_side_R/L`);
   - **Half-Closed (`0.24 < eyeOpen < 0.70`)**: smoothly shrink (`scaleY: 0.32..1.0`, `scaleX: 0.74..1.0`) and follow upper-lid downward travel;
@@ -117,7 +117,11 @@ Run 10 coupled pendulum chains plus randomized auto-blink (`2.2–5.0s` interval
 
 ---
 
-## 7. Smooth Facial Expression Blending
+## 7. Persona-Tailored Expression & Action Choreography (`rig.json -> presets[]`)
 
-- Expression preset buttons smoothly interpolate **facial expression parameters** (`EyeOpen`, `EyeSmile`, `BrowY/Form`, `MouthOpen/Form`, `CheekPuff`, `Starry/Blush` — `~220ms` cubic ease) alongside `A / I / U / E / O` vowel lip-sync targets.
-- Keep body and head motion cleanly driven by the active control mode (`光标跟随 / 演示 / 面捕 / 手动`), organic idle chest breathing, randomized auto-blink, and passive coupled spring-pendulum follow-through—never hijacking or locking the user's active control mode.
+- **Data-Driven Persona Presets**: Store the character's approved Phase 0 preset definitions inside `rig.json` (`id`, `label`, `facialTarget`, `effectOverlays`, `attitudeOffset`, `loopProfile`, `armVariantL/R`, `impulses`) — **never** hardcode generic cute-idol presets in engine code!
+- **Temperament-Matched Motion & Pose-Arm Laws**: Read [bespoke-character-actions.md](./bespoke-character-actions.md) and enforce:
+  1. Temperament-appropriate damping, speed, and posture offsets (poised & high-damping for cool/stoic characters; bouncy for cheerful characters; gentle sine loops for shy/mysterious characters), layered additively over live cursor/webcam tracking;
+  2. **Directed 3-Point Bone Projection (`S → E → H`)** for forearm/wrist bends (never radial distance `hypot(P - S)`);
+  3. **`Body ↔ Head` Kinematic Space Blending (`wHead`)** for any hand touching or framing the face/chin/mouth/glasses so hands track head turns cleanly;
+  4. Runtime **`动作联动` (`开 / 关`)** support so users can switch live between full bespoke expression+action performance and pure facial-only mode.

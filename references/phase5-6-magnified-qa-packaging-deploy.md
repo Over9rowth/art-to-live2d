@@ -10,7 +10,7 @@ Expose a lightweight, zero-overhead bridge on `window.__studioDemo` in `App.tsx`
 
 - `setNeutralQaFreeze(enabled: boolean, cleanBgHex?: string)`:
   - Freezes auto-blink at `eyeOpenL = 1, eyeOpenR = 1`, zeroes breathing/idle sway (`t = 0`, all pendulum velocities zeroed), sets neutral rest parameters (`AngleX = 0, AngleY = 0, AngleZ = 0, BodyAngleZ = 0`), resets `zoom = 1, panX = 0, panY = 0`, and optionally hides floating UI chrome (`data-qa-clean="true"`) over a solid flat background matching the master check color so pixel-accurate magnified crops can be captured!
-- `setQaFacialState(state: 'open' | 'blink' | 'smile' | 'wink' | 'sleepy_mouth')`: deterministically snaps neutral head/body pose into each of the 5 core eye/mouth states so `compare_eyes_mouth_5state.png` can audit blinks, smile arcs, winks, half-closed sleepy lids, and open coral-pink mouth interiors at `2×` zoom.
+- `getQaFacialStates()` & `setQaFacialState(stateId)`: returns and deterministically snaps into 5 representative facial states for *this* character (`['open', 'blink', '<custom_1>', '<custom_2>', 'half_or_open_mouth']`) while zeroing head/body motion so `compare_eyes_mouth_5state.png` audits the character's real bespoke lids, overlays, and open mouth at `2×` zoom.
 - `setMockTracking(payload | null)`: drives deterministic mock face-tracking + landmark PiP preview for automated QA without requiring a physical webcam in headless CI.
 - `setPose(partialParams)` & `setRenderView({ zoom, panX, panY })`: tests extreme combined angles and framing.
 
@@ -44,7 +44,7 @@ Run [../scripts/generate_magnified_qa_diff.mjs](../scripts/generate_magnified_qa
 
 1. **`assets/qa/compare_face_2x_side_by_side.png`** (`[Canonical Master | Live WebGL2 Neutral Render]` cropped around head, ears/hairpins, bangs, eyes, nose, mouth, neck, collarbones, and shoulder frills at **2× magnification**).
 2. **`assets/qa/compare_body_1_5x_side_by_side.png`** (`[Canonical Master | Live WebGL2 Neutral Render]` cropped around bodice, sleeves, ribbons, chains, lace skirt hem, fingertips, and upper thighs at **1.5× magnification**).
-3. **`assets/qa/compare_eyes_mouth_5state.png`** (`2×` close-up 5-tile strip: `中性睁眼 | 日常温柔闭眼 | 开心 ^ ^ 笑眼 | 单眼 Wink | 慵懒半眯眼+张口`).
+3. **`assets/qa/compare_eyes_mouth_5state.png`** (`2×` close-up 5-tile strip across the character's neutral open eyes, calm blink, two bespoke persona expressions, and half-lid + open mouth).
 
 ### Mandatory `read_file` Magnified Inspection Criteria (Any 1 Failure = HARD BLOCK)
 Open all 3 magnified plates with `read_file` and verify every item in [../resources/qa-audit-checklist.md](../resources/qa-audit-checklist.md):
@@ -61,7 +61,8 @@ Open all 3 magnified plates with `read_file` and verify every item in [../resour
 In addition to the 2 magnified comparison plates, capture and `read_file`-verify all 8 viewport screenshots with **`0 console.error`**, **`0 pageerror`**, **`0 HTTP >= 400`**, and **`0 external http(s):// requests`**:
 
 1. `01_desktop_neutral.png` (`1440×900`): Full framing clear of top/bottom bars, ultra-clean chrome (zero logo/badges/dots).
-2. `02_desktop_expression.png` (`1440×900`): Facial expression + open vowel (`A`/`O`) Stencil mouth check — **plus automated Playwright Zoom-to-Face & Drag-Pan verification** (dispatch wheel zoom over the character's upper-face coordinates and left-button drag across `<canvas>` in default `光标跟随` mode; verify the face stays centered on wheel zoom rather than zooming into the belly, and dragging translates `panX / panY` smoothly all the way to head/boots at `2.4×` zoom).
+2. `02_desktop_expression.png` (`1440×900`): Bespoke persona expression + open vowel (`A`/`O`) Stencil mouth check — **plus automated Playwright Zoom-to-Face & Drag-Pan verification** (wheel zoom over upper-face coordinates keeps face centered rather than zooming into belly; left-button drag pans freely to head/boots at `2.4×` zoom).
+   - **Bespoke Action & Head-Turn Torture Plate (`02b_bespoke_actions_contact_sheet.png`, Mandatory when actions include pose-arms)**: Capture active bespoke action presets **including at least one face-proximity gesture with `AngleX = +14°` head turn** and `read_file`-verify: **0 hair tentacles stuck to elbows/fingers**, **0 severed shoulder outline seams**, **0 twisted bell sleeves**, **hands track the turned face cleanly (0 eyeball stabbing / 0 floating hand detachment)**, **0 four-arm ghosting**, and clean `动作联动` (`开 ↔ 关`) toggle recovery.
 3. `03_desktop_pose_tilt.png` (`1440×900`): Combined `AngleX = 18°, AngleY = 12°, BodyAngleZ = 10°` — verify zero head-neck detachment and zero diagonal eye parallelogram shear.
 4. `04_desktop_wireframe_dark.png` (`1440×900`): Dark theme + premultiplied wireframe mesh overlay (subtle clean grid lines, zero blown-out neon cyan blobs).
 5. `05_mobile_home.png` (`390×844 @ 2x, isMobile: true, hasTouch: true`): Full character + floating mode pill + 5-tab dock.

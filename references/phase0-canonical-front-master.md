@@ -35,7 +35,22 @@ Before calling `image-generator` to convert a non-front image into a canonical f
 7. **Upper Torso & Sleeves**: Off-shoulder ruffles, bodice pleats/corset lacing, detached sleeves, shoulder bows, translucent ribbons.
 8. **Skirt, Chains & Lower Body**: Multi-tier pleated/lace skirt hems, waist bows, gold chains, thigh garter/straps (exact leg!).
 9. **Body Proportions, Legwear & Footwear**: Default to **slender `6.0–6.5` head-to-body anime proportions** when expanding a half-body/thigh-cropped image (avoid AI's default short-legged `~5`-head pitfall unless the character is explicitly chibi/SD!); lock socks/stockings lace trim, cross-ribbons, and platform shoes/boots hardware.
-10. **Inferred Hidden Details & Facial Vibe**: List any feature occluded by a 3/4 or cropped view (leg length, footwear, far-side sleeve) plus cute closed-eye/open-mouth aesthetics (soft downward gentle blink vs. `^ ^` happy arc, coral-pink tongue + optional mini-fang) for user confirmation.
+10. **Inferred Hidden Details**: List any feature occluded by a 3/4 or cropped view (leg length, footwear, far-side sleeve) so you can highlight it for user confirmation.
+
+---
+
+## 2B. Character Persona Diagnosis & Bespoke Expression/Action Blueprint (严禁千篇一律套用预制表情)
+
+**CRITICAL ANTI-OOC RULE**: Never force pre-canned cute-idol presets (`默认甜笑 / 开心 / 俏皮眨眼 / 星芒惊喜 / 鼓腮害羞 / 慵懒眯眼`, `小虎牙`, or `挥手比耶`) onto every character! Before Phase 1, diagnose the character's **temperament, silhouette, and signature visual hooks** (weapons, glasses, hat, cape, kemonomimi ears/tail, spell tome, jewelry) and design a **bespoke 6-preset expression & action roster** (`1` signature neutral + `5` persona-true states):
+
+| Archetype Examples | Tailored Expression & Overlay Ideas (Persona-True) | Tailored 2.5D Attitude & Signature Pose-Arm Ideas |
+|---|---|---|
+| **高冷御姐 / 剑客 / 暗黑统帅** (*Cool / Stoic / Martial*) | `沉静凝视`, `冷笑挑眉` (asymmetric brow), `凛然杀气` (`effect_gloom_shadow` + narrowed glare), `闭目养神`, `微怔侧目`, `无奈轻叹` | Slow poised chin lift, sharp side-gaze saccade, hand resting on hilt/hip, arms folded or two-finger temple/chin touch (high damping, **0** bubbly idol wiggle!) |
+| **知性学者 / 神秘法师 / 绅士** (*Elegant / Mysterious*) | `从容浅笑`, `审视微眯`, `推镜/思索`, `咏唱冥想` (`effect_eye_glow`), `饶有兴致` (sly smile), `暗影威压` | Pushing glasses bridge, fingertip touching chin/lips, palm-up arcane gesture, tipping hat brim, floating hair/cape surge |
+| **元气少女 / 萌系兽娘** (*Cheerful / Kemonomimi*) | `元气甜笑`, `俏皮 Wink`, `闪亮惊喜` (`effect_starry`), `傲娇鼓腮` (`effect_blush`), `困困眯眼` | Lively open-palm wave, cat-paw curl (`招财猫爪`), eye-corner peace sign + playful head tilt, shy head-duck with counter-gaze camera peek |
+| **温柔治愈 / 内向幽静** (*Gentle / Melancholic*) | `温柔微笑`, `羞怯垂眸` (`effect_blush`), `轻叹怜惜`, `微惊睁眸`, `安心闭目` | Hands clasped over chest/heart, sleeve gently covering smile/yawn, soft downward head lean + gentle hair sway |
+
+For each preset, deliberately assign either **Zero-Seam 2.5D Attitude Choreography** (head/gaze/torso/prop physics only) or a **Bespoke Pose-Arm Swap** (`2–4` signature hand gestures that genuinely elevate the character—see [bespoke-character-actions.md](./bespoke-character-actions.md)).
 
 ---
 
@@ -75,8 +90,8 @@ Once the Canonical Front Master is prepared (or once an already-front input is b
 1. Inspect the candidate master yourself via `read_file` against all 10 Identity Lock items. If asymmetric accessories flipped sides, eye colors swapped, or brush style degraded, regenerate once before showing the user.
 2. Present the candidate Canonical Front Master clearly to the user alongside:
    - What was preserved/normalized (pose symmetry, A-pose arm clearance, `#808080` lace-safe matte);
-   - Any previously unseen details inferred from a 3/4, side, or half-body original (**explicitly ask the user to verify leg length / head-to-body proportion and reconstructed hosiery/footwear style**);
-   - *(Optional Micro-Gate for Tier B Ornate Characters)*: Briefly confirm the planned 4 closed/half-closed eye styles (`日常温柔下弯闭眼 / 开心 ^ ^ 笑眼 / 单眼 Wink / 慵懒半眯眼`) and cute open-mouth style (`浅珊瑚粉舌面 + 可选小虎牙`) to avoid facial rework.
+   - Any previously unseen details inferred from a 3/4, side, or half-body original (**explicitly ask the user to verify `6.0–6.5` leg proportions and reconstructed hosiery/footwear style**);
+   - **Your Proposed Bespoke 6-Preset Expression & Action Table** tailored to this character's personality (showing each preset's name, facial/lid/effect styling, and paired 2.5D attitude or signature hand gesture, plus letting the user opt into **Full Bespoke Edition with live `动作联动` switch** or **Pure Expression Lite Edition** if they prefer saving image-gen quota).
 3. Ask the user directly:
-   > **请确认这张标准正面立绘定稿（包括头身腿长比例与补全细节）是否符合预期？确认无误后我将锁定该画风与像素基准，正式进入分层拆件与 WebGL2 2.5D 绑定流程；如果有任何细节需要微调，请告诉我先改到满意为止。**
-4. **HARD STOP**: End your turn and wait for the user's explicit confirmation. Do **not** run `process_rig.mjs`, slice layers, or scaffold WebGL rigging until the user signs off!
+   > **请确认：① 这张标准正面立绘定稿（含头身腿长比例与补全细节）是否满意？② 上面为你家角色量身定制的 6 套专属表情与配套动作方案是否贴合人设？（可随时增删修改，也可选择仅做纯表情轻量版）。确认定稿后我将正式进入分层拆件与 WebGL2 制作！**
+4. **HARD STOP**: End your turn and wait for the user's explicit confirmation of **both** the Canonical Front Master and the bespoke Expression/Action plan!

@@ -44,11 +44,11 @@ Combine 100% offline/local MediaPipe face tracking with an ultra-clean **Materia
 - **Strict Chrome Minimalism (严禁花哨累赘装饰)**:
   1. **Plain Title Only**: Top-left title displays clean typography `<角色名> Studio` only — **do not** add decorative app-icon squares, sparkles, or mascot badges beside the title.
   2. **Zero Tech-Brag Subtitles/Pills**: **Do not** clutter the header or cards with marketing tags like `商用级 · 47 拆件`, `WebGL2 · Zero SDK`, `高级口型同步`, or `5 层蒙版口腔`.
-  3. **Zero Colored Dots in Buttons**: Keep expression preset buttons clean typographic pills (`默认甜笑`, `开心`, `俏皮眨眼`, `星芒惊喜`, `鼓腮害羞`, `慵懒眯眼`) without decorative colored status dots inside them.
+  3. **Zero Hardcoded Labels & Zero Colored Dots in Buttons**: Render expression/action preset pills dynamically from the character's `rig.json` manifest (matching the bespoke persona roster approved in Phase 0—never hardcode generic labels like `默认甜笑 / 俏皮眨眼 / 星芒惊喜`!), and keep buttons clean typographic pills without decorative colored dots.
 
 ### B. Desktop Layout (`>= 1024px`)
 - **Top Floating Bar**: `<角色名> Studio` on left; segmented mode switcher (`光标跟随 | 演示 | 面捕 | 手动`) centered; 4 crisp icon actions (`线框 | 背景 | 快照 | 主题`) on right.
-- **Left Floating Column**: Expression presets (`2-col` grid, smoothly blending facial states without interrupting `光标跟随` or `面捕`) + `A / I / U / E / O` vowel pills + Local Face Tracking card (`开启摄像头`, `隐私点云`, `声控口型`, smoothing slider).
+- **Left Floating Column**: Character-tailored expression/action presets (`2-col` grid driven dynamically by `rig.json`, plus a clean **`动作联动` (`开 / 关`)** switch in the card header whenever bespoke actions are built—`关` returns arms to `rest` and runs pure facial expressions) + `A / I / U / E / O` vowel pills + Local Face Tracking card (`开启摄像头`, `隐私点云`, `声控口型`, smoothing slider).
 - **Right Floating Inspector**: Tabbed `参数 | 图层 | 物理` inspector with category chips (`头部 / 眼眉 / 口颊 / 身体`), live parameter sliders (double-click any slider to reset its default), per-layer visibility toggles, and physics controls (**including both physics pendulum intensity and a `光标头身跟随幅度 (0%–150%)` slider**).
 - **Bottom Floating Capsule**: Zoom `- / % / +`, one-tap reset view, and live `FPS` readout.
 
@@ -61,7 +61,7 @@ Combine 100% offline/local MediaPipe face tracking with an ultra-clean **Materia
    - Compact `跟随 | 演示 | 面捕 | 手动` pill + reset-view button floating above the bottom dock whenever no sheet is open (**enforce `white-space: nowrap; flex-shrink: 0;` on every pill button** so 2-character Chinese labels never wrap vertically on narrow screens).
 3. **5-Tab MD3 Bottom Dock & Non-Blocking `42dvh` Sheet**:
    - 5 dock tabs: `表情 | 面捕 | 参数 | 图层 | 物理` (show active green indicator dot on `面捕` when tracking is live).
-   - Bottom sheet: frosted glass, `max-height: 42dvh`, **zero dark backdrop overlay** (character stays unobstructed and touch-interactive above), drag handle supporting **swipe-down to dismiss**.
+   - Bottom sheet: frosted glass, `max-height: 42dvh`, **zero dark backdrop overlay** (character stays unobstructed and touch-interactive above), drag handle supporting **swipe-down to dismiss** (include the `动作联动` toggle in the `表情` sheet header whenever bespoke actions are built).
 4. **Conservative Auto-Framing Lift (`sheetAutoOffsetRef`)**:
    - Smoothly lift `panY` when a mobile sheet opens (`targetPanYOffset = 0.045–0.065` for characters with tall cat ears/ahoge, up to `0.08` max for standard hair; `targetZoomAdd = 0`) — keeping tall headgear generously clear of the top glass bar.
 5. **Persistent Mounted `<video>` & Idle-Hidden PiP Rule**:
